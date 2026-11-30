@@ -1,0 +1,77 @@
+# ————————————————————————————————
+# Qt / qmake 工程（Qt Creator + MinGW）
+# ————————————————————————————————
+
+# 影子构建目录：Qt Creator 默认往这里写全部中间产物
+build/
+build-*/
+build_*/
+shadow-build-*/
+
+# qmake 生成物
+Makefile
+Makefile.*
+.qmake.stash
+qmake_qmake_qm_files.qrc
+qmake_qmake_qm_files.cpp
+object_script.*
+*.pro.user
+*.pro.user.*
+
+# uic / moc / rcc 生成物（都在 build/ 里也会命中，这里兜底单独编译的情况）
+ui_*.h
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+qrc_*.cpp
+*.qm
+
+# Qt Creator / clangd 本地缓存
+.qtc_clangd/
+.clangd/
+compile_commands.json
+*.autosave
+
+# ————————————————————————————————
+# 编译器产物（MSVC / GCC 两套都留着，以后换工具链不用再改）
+# ————————————————————————————————
+*.o
+*.obj
+*.a
+*.dll.a
+*.exp
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.tlog.*
+*.log
+*.dmp
+*.stackdump
+
+# MSVC 老目录（这个工程以前是 VS 建的）
+Debug/
+Release/
+x64/
+Win32/
+ipch/
+.vs/
+*.vcxproj.user
+
+# ————————————————————————————————
+# 运行时数据：本地密码库，含密文，别进版本库
+# ————————————————————————————————
+users.txt
+data.txt
+
+# ————————————————————————————————
+# 编辑器 / 系统垃圾
+# ————————————————————————————————
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
