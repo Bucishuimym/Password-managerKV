@@ -13,9 +13,7 @@ class QTableWidget;
 namespace Ui {
 class Menu;
 }
-
-/* 主窗口：左边导航 + 右边 QStackedWidget 四页
- *   0 账号      —— userMenu[1] 查看账号信息 / userMenu[6] 注销账号
+/*   0 账号      —— userMenu[1] 查看账号信息 / userMenu[6] 注销账号
  *   1 我的密码  —— userMenu[2][3][4]
  *   2 用户管理  —— adminMenu[2][4][6][8]（仅管理员）
  *   3 所有密码  —— adminMenu[1][3][5][7]（仅管理员）
@@ -47,9 +45,9 @@ private:
     // —— 操作 ——
     void logout();
     void backToLogin();
-    int  selectedIndex(QTableWidget* table) const;   // 选中行 → 链表绝对下标（0 基），未选中返回 -1
-    QString     revealKey(const std::string& cipher) const;   // 密文 → 明文
-    std::string hideKey(const QString& plain) const;          // 明文 → 密文
+    int  selectedIndex(QTableWidget* table) const;
+    QString     revealKey(const std::string& cipher) const;
+    std::string hideKey(const QString& plain) const;
 
     Ui::Menu *ui;
     int _uid;

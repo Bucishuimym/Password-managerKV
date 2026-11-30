@@ -70,11 +70,17 @@ void Sign::on_Finish_Button_clicked()
         key = QString::fromUtf8(be);
     }
 
+    const int newUid = uidCount();
+    if (newUid < 0) {                       // 9001..9999 的编号用尽了
+        QMessageBox::warning(this, "ERROR", "No free UID left!");
+        return;
+    }
+
     UserGroup newUser;
     newUser.SetName(InputName.toStdString());
     newUser.SetKey(key.toStdString());
     newUser.SetRule(RULE_USER);
-    newUser.SetUid(uidCount());
+    newUser.SetUid(newUid);
 
 
     if (!users.PushBack(newUser)) {
@@ -83,7 +89,8 @@ void Sign::on_Finish_Button_clicked()
     }
 
     userCount++;
-    LoginStatus = 1;
+    // 这里不要碰 LoginStatus / userUid：登录态由调用方决定
+    //（Login 走注册后自己 new Menu，Menu 构造函数会按 (uid, rule) 写入全局）
     outFile();
     QMessageBox::information(this,"INFO","Registration succeeded!");
     emit SignSuccess(newUser.GetUid(),newUser.GetRule());

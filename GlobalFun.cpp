@@ -36,11 +36,17 @@ void initAdmin() {                                                             /
     userCount = 1;
 }
 
-int uidCount() {                                                               //生成下一个用户 UID
-    int usC = userCount;
-    int num = usC++;
-    int UID = (num + 234565) % 1000 + 9000;
-    return UID;
+int uidCount() {                                                               //生成下一个用户 UID（保证不与现有用户重复）
+    // 起点沿用原来的公式：userCount = 0 时是 9565，admin 的编号不变。
+    const int start = (userCount + 234565) % 1000 + 9000;
+    int uid = start;
+    do {
+        if (!users.LocateByUid(uid))            // 没被占用就能用
+            return uid;
+        uid = (uid >= 9999) ? 9001 : uid + 1;   // 撞了往后找一个，保证落在 9001..9999
+    } while (uid != start);
+
+    return -1;                                  // 9001..9999 用尽（理论上到不了）
 }
 
 void LinuxLecture() {

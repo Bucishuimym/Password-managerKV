@@ -27,12 +27,6 @@
 #include <QGuiApplication>
 #include <QClipboard>
 #include <QStringList>
-
-/* 一点约定：
- *   链表对外给的是“下标”（0 基），Get / DeleteByPos / Insert 要的是“位序”（1 基），
- *   所以凡是拿 selectedIndex() 的下标去调链表，一律 idx + 1；界面上给用户看的序号也用 1 基。
- */
-
 static QLabel* makeTitle(const QString& text, QWidget* parent)
 {
     auto* label = new QLabel(text, parent);
@@ -43,7 +37,7 @@ static QLabel* makeTitle(const QString& text, QWidget* parent)
     return label;
 }
 
-// 插入/新增对话框：withPos 为真时多一个“位置”微调框（adminMenu[3] 的按位置插入）
+// 插入/新增对话框
 static bool askPasswordDialog(QWidget* parent, bool withPos, int& pos,
                               QString& site, QString& url, QString& key)
 {
@@ -96,6 +90,12 @@ Menu::Menu(int uid, int rule, QWidget *parent)
 {
     ui->setupUi(this);
 
+    // 登录态只认构造参数：注册成功后 Login 直接 new Menu(newUid, newRule)，
+    // 那条路径不会经过 on_Login_Button_clicked，全局 userUid/LoginStatus 得在这里补齐，
+    // 否则 refreshAccount() 拿着旧的 userUid(0) 会报“当前登录用户不存在”。
+    userUid     = _uid;
+    LoginStatus = _rule;
+
     // 导航按钮的选中态：当前页加粗，一眼能看出在哪一页
     setStyleSheet(QStringLiteral("QPushButton:checked { font-weight: bold; }"));
 
@@ -136,7 +136,7 @@ QTableWidget* Menu::makeTable(QWidget* parent, const QStringList& headers, int s
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->verticalHeader()->setVisible(false);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-    if (stretchCol >= 0 && stretchCol < int(headers.size()))   // 只让内容最长的那列吃掉剩余宽度
+    if (stretchCol >= 0 && stretchCol < int(headers.size()))
         table->horizontalHeader()->setSectionResizeMode(stretchCol, QHeaderView::Stretch);
     table->setAlternatingRowColors(true);
     return table;
@@ -185,7 +185,7 @@ QWidget* Menu::buildAccountPage()
     lay->addLayout(row);
     lay->addStretch(1);
 
-    if (_rule == RULE_ADMIN) {          // CLI 里同样拦着：pos == 0 的管理员不能删自己
+    if (_rule == RULE_ADMIN) {          // 管理员不能删自己
         butDereg->setEnabled(false);
         butDereg->setToolTip(QStringLiteral("管理员账号不能注销"));
     }
@@ -267,7 +267,7 @@ QWidget* Menu::buildMinePage()
     connect(EditSearchMine,  &QLineEdit::textChanged, this, [this] { refreshMine(); });
     connect(CheckRevealMine, &QCheckBox::toggled,     this, [this] { refreshMine(); });
 
-    // userMenu[3]：插入我的密码数据（UID 只认登录态）
+    // userMenu[3]插入我的密码数据（UID 只认登录态）
     connect(butAdd, &QPushButton::clicked, this, [this] {
         QString site, url, key;
         int pos = 0;
@@ -404,8 +404,7 @@ QWidget* Menu::buildUsersPage()
         auto* signWin = new Sign();
         signWin->setAttribute(Qt::WA_DeleteOnClose);
         connect(signWin, &Sign::SignSuccess, this, [this](int, int) {
-            LoginStatus = _rule;        // Sign 里写死了 LoginStatus = 1，这里把管理员身份补回来
-            refreshUsers();
+            refreshUsers();             // Sign 只发信号，登录态不再由它改写
         });
         signWin->show();
     });

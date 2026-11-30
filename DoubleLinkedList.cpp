@@ -1,22 +1,4 @@
-﻿// TODO: 这是一个库函数示例
-/* =========================================================
- * DoubleList<DataType> —— 带头结点的双向链表模板类
- *
- * 结构：哨兵头结点 first（不存数据） → 第 1 个数据结点 → … → last
- *       first->next 才是第 1 个元素；last 指向最后一个数据结点，空表时为 nullptr。
- *       有了 last，尾插 / 从尾往前找都是 O(1) 起跳，不用再走一遍链表。
- *
- * 位置约定：位序 pos 从 1 开始
- *       Insert(pos, item)    pos ∈ [1, length + 1]，pos = length + 1 表示尾插
- *       DeleteByPos(pos, out) pos ∈ [1, length]
- *   注意：myKV 里的顺序表模板用的是 0 基下标（Insert(list, count, i, item) 的 i ∈ [0, count]），
- *   接过来的时候记得把下标 +1 / -1。
- *
- * 用法：模板的实现必须跟着类一起走，所以这个文件是给别的 .cpp #include 的。
- *       在 VS 里也可以直接把它改名成 Dlist.h 再包含（工程里只有这一个文件，
- *       改完记得在"解决资源管理器"里同步文件名）。
- * ========================================================= */
-#include "pch.h"
+﻿#include "pch.h"
 #include "framework.h"
 
 #pragma once
@@ -35,11 +17,6 @@
   * 用不到按字段查的函数时（比如 DoubleList<int>）不特化也不影响编译——
   * 模板函数是"用到才实例化"的。
   * --------------------------------------------------------- */
-
-
-/* =========================================================
- * 私有工具
- * ========================================================= */
 template <typename DataType>
 typename DoubleList<DataType>::Node* DoubleList<DataType>::NodeAt(int pos) const
 {
@@ -67,16 +44,11 @@ void DoubleList<DataType>::Unlink(Node* p)
         p->next->prev = p->prev;
 
     length--;
-
-    // 摘掉的是尾巴时要挪 last：删空了 last 归 nullptr，否则退回到前一个结点。
-    // 少这一句就会出现 last 悬空（指向已经 delete 掉的结点），后面尾插直接崩。
     if (p->next == nullptr)
         last = (length == 0) ? nullptr : p->prev;
 }
 
-/* =========================================================
- * 构造 / 析构 / 拷贝 / 移动
- * ========================================================= */
+/*构造 / 析构 / 拷贝 / 移动*/
 template <typename DataType>
 DoubleList<DataType>::DoubleList(int maxSize)
 {
@@ -152,9 +124,7 @@ DoubleList<DataType>::~DoubleList()
     first = nullptr;
 }
 
-/* =========================================================
- * 增
- * ========================================================= */
+/*增*/
 template <typename DataType>
 bool DoubleList<DataType>::PushBack(const DataType& item)
 {
@@ -218,17 +188,15 @@ bool DoubleList<DataType>::Insert(int pos, const DataType& item)
     return true;
 }
 
-/* =========================================================
- * 删
- * ========================================================= */
+/*删*/
 template <typename DataType>
 bool DoubleList<DataType>::DeleteByPos(int pos, DataType& out)
 {
-    Node* p = NodeAt(pos);              // 位序非法时给的是 nullptr
+    Node* p = NodeAt(pos);              // 位序非法时的是 nullptr
     if (p == nullptr)
         return false;
 
-    out = p->data;                      // 先把数据拷出来再 delete
+    out = p->data;                      // 先把数据拷出来 delete
     Unlink(p);
     delete p;
     return true;
@@ -311,9 +279,7 @@ void DoubleList<DataType>::Clear()
     length = 0;
 }
 
-/* =========================================================
- * 查
- * ========================================================= */
+/*查*/
 template <typename DataType>
 typename DoubleList<DataType>::Node* DoubleList<DataType>::LocateByUid(int uid) const
 {
@@ -356,9 +322,7 @@ bool DoubleList<DataType>::Get(int pos, DataType& out) const
     return true;
 }
 
-/* =========================================================
- * 表状态
- * ========================================================= */
+/*表状态*/
 template <typename DataType>
 int DoubleList<DataType>::Length() const
 {
@@ -383,9 +347,7 @@ int DoubleList<DataType>::MaxSize() const
     return maxSize;
 }
 
-/* =========================================================
- * 遍历
- * ========================================================= */
+/*遍历*/
 template <typename DataType>
 typename DoubleList<DataType>::Node* DoubleList<DataType>::Begin() const
 {
@@ -426,9 +388,7 @@ void DoubleList<DataType>::ForEach(Func f) const
         f(p->data);                     // f 里只读不改，改链表会让 p 失效
 }
 
-/* =========================================================
- * 其他
- * ========================================================= */
+/*其他 */
 template <typename DataType>
 void DoubleList<DataType>::Reverse()
 {
@@ -469,11 +429,7 @@ void DoubleList<DataType>::PrintListNext() const
     std::cout << std::endl;
 }
 
-/* =========================================================
- * 示例：payload 是结构体时怎么把字段名对上去
- * （把下面的 User / PasswordItem 换成你实际的类型，放到第一次用到链表之前）
- * =========================================================
- *
+/*
  * struct User { std::string name; std::string key; int uid; int rule; };
  * struct PasswordItem { std::string Username; std::string key; std::string URL; int UID; };
  *

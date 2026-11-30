@@ -24,7 +24,6 @@ extern int userUid;    //记录当前登录用户的UID，登出重置000
 const std::string USER_FILE = "users.txt";
 const std::string DATA_FILE = "data.txt";
 
-//两张表，定义在 OverAllkv.cpp；链表自己带容量上限，满了 PushBack / Insert 返回 false
 extern DoubleList<UserGroup> users;
 extern DoubleList<pwDataGroup> pwdata;
 
